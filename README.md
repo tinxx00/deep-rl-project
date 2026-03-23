@@ -72,3 +72,17 @@ deep-rl-project/
 - Membre 1
 - Membre 2
 - Membre 3
+
+## 🤝 Inviter des collaborateurs
+
+Pour inviter quelqu'un à contribuer à ce dépôt GitHub :
+
+1. Aller sur la page du dépôt : [https://github.com/tinxx00/deep-rl-project](https://github.com/tinxx00/deep-rl-project)
+2. Cliquer sur l'onglet **Settings** (Paramètres) en haut de la page.
+3. Dans le menu de gauche, cliquer sur **Collaborators** (sous « Access »).
+4. Cliquer sur le bouton **Add people** (Ajouter des personnes).
+5. Saisir le **nom d'utilisateur GitHub**, l'**adresse e-mail** ou le **nom complet** de la personne à inviter.
+6. Choisir le rôle souhaité (**Read**, **Triage**, **Write**, **Maintain** ou **Admin**) puis confirmer.
+7. La personne invitée recevra un **e-mail d'invitation** et devra l'accepter pour accéder au dépôt.
+
+> **Note** : Seul le propriétaire du dépôt ou un collaborateur avec le rôle **Admin** peut inviter de nouveaux membres.
