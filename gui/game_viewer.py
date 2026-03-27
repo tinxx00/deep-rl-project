@@ -40,10 +40,100 @@ class GameViewer:
         
         self.running = True
         self.paused = False
+        self.state = None
+
+        # Paramètres de layout (utilisés aussi pour les clics en mode humain)
+        self.colorpop_cell_size = 50
+        self.colorpop_margin = 150
+        self.grid_cell_size = 80
+        self.grid_margin = 150
+        self.ttt_cell_size = 120
+        self.ttt_margin = 200
+        self.line_cell_size = 60
+        self.line_margin = 150
+
+    def _apply_action(self, action: int):
+        """Applique une action à l'environnement et met à jour l'état."""
+        if self.env.done:
+            return
+
+        legal_actions = self.env.get_legal_actions()
+        if legal_actions and action not in legal_actions:
+            return
+
+        self.state, _, _, _ = self.env.step(action)
+
+    def _handle_human_key(self, event):
+        """Gère les contrôles clavier en mode humain."""
+        if isinstance(self.env, LineWorld):
+            if event.key == pygame.K_LEFT:
+                self._apply_action(0)
+            elif event.key == pygame.K_RIGHT:
+                self._apply_action(1)
+
+        elif isinstance(self.env, GridWorld):
+            key_to_action = {
+                pygame.K_UP: 0,
+                pygame.K_RIGHT: 1,
+                pygame.K_DOWN: 2,
+                pygame.K_LEFT: 3,
+            }
+            if event.key in key_to_action:
+                self._apply_action(key_to_action[event.key])
+
+    def _handle_human_click(self, pos):
+        """Gère les clics souris en mode humain."""
+        mx, my = pos
+
+        if isinstance(self.env, TicTacToe):
+            x0, y0 = self.ttt_margin, self.ttt_margin
+            size = self.ttt_cell_size
+            if x0 <= mx < x0 + 3 * size and y0 <= my < y0 + 3 * size:
+                col = (mx - x0) // size
+                row = (my - y0) // size
+                action = int(row * 3 + col)
+                self._apply_action(action)
+
+        elif isinstance(self.env, ColorPop):
+            x0, y0 = self.colorpop_margin, self.colorpop_margin
+            size = self.colorpop_cell_size
+            if x0 <= mx < x0 + self.env.width * size and y0 <= my < y0 + self.env.height * size:
+                col = (mx - x0) // size
+                row = (my - y0) // size
+                action = int(row * self.env.width + col)
+                self._apply_action(action)
+
+    def _get_end_message(self):
+        """Retourne un message de fin de partie selon l'environnement."""
+        if not self.env.done:
+            return None
+
+        if isinstance(self.env, LineWorld):
+            if self.env.position == self.env.goal_pos:
+                return "Victoire ! Objectif atteint"
+            return "Partie terminée : temps écoulé"
+
+        if isinstance(self.env, GridWorld):
+            if self.env.position == self.env.goal_pos:
+                return "Victoire ! But atteint"
+            return "Partie terminée : échec/timeout"
+
+        if isinstance(self.env, TicTacToe):
+            winner = self.env._check_winner()
+            if winner == 1:
+                return "Victoire !"
+            if winner == -1:
+                return "Défaite"
+            return "Match nul"
+
+        if isinstance(self.env, ColorPop):
+            return f"Partie terminée ! Score final: {self.env.score}"
+
+        return "Partie terminée"
         
     def run(self):
         """Boucle principale."""
-        state = self.env.reset()
+        self.state = self.env.reset()
         
         while self.running:
             self.handle_events()
@@ -53,13 +143,13 @@ class GameViewer:
                 if not self.env.done:
                     legal_actions = self.env.get_legal_actions()
                     if legal_actions:
-                        action = self.agent.select_action(state, legal_actions)
-                        state, reward, done, _ = self.env.step(action)
+                        action = self.agent.select_action(self.state, legal_actions)
+                        self.state, _, _, _ = self.env.step(action)
                         time.sleep(1.0 / self.fps)
                 else:
                     # Redémarrer après une pause
                     time.sleep(2)
-                    state = self.env.reset()
+                    self.state = self.env.reset()
             
             self.draw()
             self.clock.tick(60)
@@ -75,9 +165,14 @@ class GameViewer:
                 if event.key == pygame.K_SPACE:
                     self.paused = not self.paused
                 elif event.key == pygame.K_r:
-                    self.env.reset()
+                    self.state = self.env.reset()
                 elif event.key == pygame.K_ESCAPE:
                     self.running = False
+                elif self.agent is None and not self.paused:
+                    self._handle_human_key(event)
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if self.agent is None and not self.paused:
+                    self._handle_human_click(event.pos)
     
     def draw(self):
         """Dessine l'environnement."""
@@ -100,19 +195,33 @@ class GameViewer:
             "R: Reset",
             "ESC: Quitter"
         ]
+
+        if self.agent is None:
+            if isinstance(self.env, (GridWorld, LineWorld)):
+                instructions.append("Mode humain: flèches")
+            elif isinstance(self.env, (TicTacToe, ColorPop)):
+                instructions.append("Mode humain: clic souris")
         
         y = 10
         for text in instructions:
             surf = font.render(text, True, BLACK)
             self.screen.blit(surf, (10, y))
             y += 25
+
+        # Message de fin de partie
+        end_message = self._get_end_message()
+        if end_message:
+            end_font = pygame.font.Font(None, 40)
+            end_surf = end_font.render(end_message, True, RED)
+            end_rect = end_surf.get_rect(center=(400, 560))
+            self.screen.blit(end_surf, end_rect)
         
         pygame.display.flip()
     
     def draw_colorpop(self):
         """Dessine ColorPop."""
-        cell_size = 50
-        margin = 150
+        cell_size = self.colorpop_cell_size
+        margin = self.colorpop_margin
         
         for i in range(self.env.height):
             for j in range(self.env.width):
@@ -132,8 +241,8 @@ class GameViewer:
     
     def draw_gridworld(self):
         """Dessine GridWorld."""
-        cell_size = 80
-        margin = 150
+        cell_size = self.grid_cell_size
+        margin = self.grid_margin
         
         for i in range(self.env.height):
             for j in range(self.env.width):
@@ -154,8 +263,8 @@ class GameViewer:
     
     def draw_tictactoe(self):
         """Dessine TicTacToe."""
-        cell_size = 120
-        margin = 200
+        cell_size = self.ttt_cell_size
+        margin = self.ttt_margin
         
         for i in range(3):
             for j in range(3):
@@ -179,8 +288,8 @@ class GameViewer:
     
     def draw_lineworld(self):
         """Dessine LineWorld."""
-        cell_size = 60
-        margin = 150
+        cell_size = self.line_cell_size
+        margin = self.line_margin
         
         for i in range(self.env.size):
             x = margin + i * cell_size
