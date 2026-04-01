@@ -59,6 +59,17 @@ class BaseEnvironment(ABC):
     def get_action_size(self) -> int:
         """Retourne le nombre total d'actions possibles."""
         pass
+
+    def get_action_mask(self) -> np.ndarray:
+        """
+        Masque d'actions autorisées.
+        Par défaut: +1 pour action légale, -1 pour action interdite.
+        """
+        mask = -np.ones(self.get_action_size(), dtype=np.float32)
+        legal = self.get_legal_actions()
+        if legal:
+            mask[legal] = 1.0
+        return mask
     
     def render(self, mode='human'):
         """Affiche l'état actuel de l'environnement (optionnel)."""

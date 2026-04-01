@@ -34,7 +34,7 @@ class QNetwork(nn.Module):
 
 
 class DeepQLearning(BaseAgent):
-    """Agent utilisant Deep Q-Learning."""
+    """Agent utilisant Deep Q-Learning avec target network et gradient clipping."""
     
     def __init__(self, state_size: int, action_size: int,
                  learning_rate: float = 0.001,
@@ -42,9 +42,10 @@ class DeepQLearning(BaseAgent):
                  epsilon: float = 1.0,
                  epsilon_min: float = 0.01,
                  epsilon_decay: float = 0.995,
-                 batch_size: int = 32,
-                 memory_size: int = 10000,
-                 hidden_sizes=[128, 128]):
+                 batch_size: int = 64,
+                 memory_size: int = 50000,
+                 hidden_sizes=[256, 256, 128],
+                 target_update_freq: int = 200):
         super().__init__(action_size)
         
         self.state_size = state_size
@@ -54,16 +55,23 @@ class DeepQLearning(BaseAgent):
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
         self.batch_size = batch_size
+        self.target_update_freq = target_update_freq
+        self._train_steps = 0   # compteur de mises à jour
         
         # Device
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         
-        # Réseau Q
+        # Réseau Q principal
         self.q_network = QNetwork(state_size, action_size, hidden_sizes).to(self.device)
+        # Réseau cible (target network) : copie gelée mise à jour périodiquement
+        self.target_network = QNetwork(state_size, action_size, hidden_sizes).to(self.device)
+        self.target_network.load_state_dict(self.q_network.state_dict())
+        self.target_network.eval()
+
         self.optimizer = optim.Adam(self.q_network.parameters(), lr=learning_rate)
         self.criterion = nn.MSELoss()
         
-        # Mémoire de replay
+        # Mémoire de replay agrandie
         self.memory = deque(maxlen=memory_size)
         
     def select_action(self, state: np.ndarray, legal_actions: list, training: bool = True) -> int:
@@ -113,17 +121,23 @@ class DeepQLearning(BaseAgent):
         # Q-values actuelles
         current_q_values = self.q_network(states).gather(1, actions.unsqueeze(1)).squeeze(1)
         
-        # Q-values cibles
+        # Q-values cibles via le target network (plus stable)
         with torch.no_grad():
-            next_q_values = self.q_network(next_states).max(1)[0]
+            next_q_values = self.target_network(next_states).max(1)[0]
             target_q_values = rewards + (1 - dones) * self.discount_factor * next_q_values
         
-        # Loss et backpropagation
+        # Loss et backpropagation avec gradient clipping
         loss = self.criterion(current_q_values, target_q_values)
         
         self.optimizer.zero_grad()
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.q_network.parameters(), max_norm=1.0)
         self.optimizer.step()
+        
+        # Mise à jour périodique du target network
+        self._train_steps += 1
+        if self._train_steps % self.target_update_freq == 0:
+            self.target_network.load_state_dict(self.q_network.state_dict())
         
         # Décroissance epsilon
         if self.epsilon > self.epsilon_min:
@@ -133,17 +147,24 @@ class DeepQLearning(BaseAgent):
         """Sauvegarde le modèle."""
         torch.save({
             'q_network_state_dict': self.q_network.state_dict(),
+            'target_network_state_dict': self.target_network.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),
-            'epsilon': self.epsilon
+            'epsilon': self.epsilon,
+            'train_steps': self._train_steps,
         }, path)
         print(f"Modèle sauvegardé: {path}")
     
     def load(self, path: str):
         """Charge le modèle."""
-        checkpoint = torch.load(path, map_location=self.device)
+        checkpoint = torch.load(path, map_location=self.device, weights_only=False)
         self.q_network.load_state_dict(checkpoint['q_network_state_dict'])
+        if 'target_network_state_dict' in checkpoint:
+            self.target_network.load_state_dict(checkpoint['target_network_state_dict'])
+        else:
+            self.target_network.load_state_dict(self.q_network.state_dict())
         self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
         self.epsilon = checkpoint['epsilon']
+        self._train_steps = checkpoint.get('train_steps', 0)
         print(f"Modèle chargé: {path}")
     
     def __repr__(self):

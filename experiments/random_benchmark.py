@@ -4,6 +4,15 @@ Calcule le nombre de parties par seconde pour chaque environnement.
 """
 import time
 import argparse
+import os
+import sys
+
+# Permet l'exécution via:
+# - python -m experiments.random_benchmark
+# - python experiments/random_benchmark.py
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from environments import LineWorld, GridWorld, TicTacToe, ColorPop
 from agents import RandomAgent

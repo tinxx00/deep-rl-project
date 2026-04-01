@@ -1,10 +1,10 @@
 """
-GridWorld: Environnement 2D avec obstacles.
+GridWorld: Environnement 2D à terminaux gagnant/perdant.
 
-Le but est d'atteindre la case cible en évitant les obstacles.
+Le but est d'atteindre une case d'angle gagnante et d'éviter l'angle perdant.
 État: position (x, y) sur une grille
 Actions: haut (0), droite (1), bas (2), gauche (3)
-Récompense: +1 si atteint la cible, -1 si obstacle, -0.01 par step sinon
+Récompense: +1 si atteint la case gagnante, -3 si case perdante
 """
 import numpy as np
 from .base_env import BaseEnvironment
@@ -19,14 +19,15 @@ class GridWorld(BaseEnvironment):
         self.width = width
         self.max_steps = max_steps
         
-        # Obstacles par défaut
+        # Obstacles par défaut (optionnels)
         if obstacles is None:
-            obstacles = [(1, 1), (1, 2), (2, 1), (3, 3)]
+            obstacles = []
         self.obstacles = set(obstacles)
         
-        # Positions de départ et d'arrivée
-        self.start_pos = (0, 0)
-        self.goal_pos = (height - 1, width - 1)
+        # Positions de départ et terminaux
+        self.start_pos = (0, 0)                  # angle haut-gauche
+        self.goal_pos = (height - 1, width - 1)  # angle bas-droite (vert)
+        self.lose_pos = (0, width - 1)           # angle haut-droite (rouge)
         
         self.position = None
         self.steps = 0
@@ -68,13 +69,19 @@ class GridWorld(BaseEnvironment):
             reward = 1.0
             self.position = new_pos
             self.done = True
+        elif new_pos == self.lose_pos:
+            reward = -3.0
+            self.position = new_pos
+            self.done = True
         else:
-            reward = -0.01
+            reward = 0.0
             self.position = new_pos
         
         # Timeout
         if self.steps >= self.max_steps:
             self.done = True
+            if reward == 0.0:
+                reward = -3.0
             
         return self._get_state(), reward, self.done, {}
     
@@ -105,6 +112,10 @@ class GridWorld(BaseEnvironment):
         # Goal
         gy, gx = self.goal_pos
         grid[gy][gx] = 'G'
+
+        # Lose
+        ly, lx = self.lose_pos
+        grid[ly][lx] = 'L'
         
         # Agent
         ay, ax = self.position

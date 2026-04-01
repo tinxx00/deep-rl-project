@@ -4,7 +4,7 @@ LineWorld: Environnement 1D simple pour tester les algorithmes.
 Le but est d'atteindre la position cible depuis une position de départ.
 État: position sur une ligne de N cases
 Actions: gauche (0) ou droite (1)
-Récompense: +1 si atteint la cible, -0.01 par step sinon
+Récompense: +1 si atteint la cible, -1 si atteint la case de défaite
 """
 import numpy as np
 from .base_env import BaseEnvironment
@@ -13,11 +13,12 @@ from .base_env import BaseEnvironment
 class LineWorld(BaseEnvironment):
     """Environnement 1D linéaire."""
     
-    def __init__(self, size=10, start_pos=0, goal_pos=9, max_steps=50):
+    def __init__(self, size=5, start_pos=2, goal_pos=4, lose_pos=0, max_steps=20):
         super().__init__()
         self.size = size
         self.start_pos = start_pos
         self.goal_pos = goal_pos
+        self.lose_pos = lose_pos
         self.max_steps = max_steps
         
         self.position = None
@@ -49,12 +50,17 @@ class LineWorld(BaseEnvironment):
         if self.position == self.goal_pos:
             reward = 1.0
             self.done = True
+        elif self.position == self.lose_pos:
+            reward = -1.0
+            self.done = True
         else:
-            reward = -0.01
+            reward = 0.0
             
         # Timeout
         if self.steps >= self.max_steps:
             self.done = True
+            if reward == 0.0:
+                reward = -1.0
             
         return self._get_state(), reward, self.done, {}
     
@@ -79,6 +85,8 @@ class LineWorld(BaseEnvironment):
         line = ['-'] * self.size
         line[self.position] = 'A'  # Agent
         line[self.goal_pos] = 'G' if self.position != self.goal_pos else 'X'  # Goal
+        if self.position != self.lose_pos:
+            line[self.lose_pos] = 'L'
         print(''.join(line))
 
 

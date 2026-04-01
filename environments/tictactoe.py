@@ -34,7 +34,8 @@ class TicTacToe(BaseEnvironment):
         
         if action not in self.get_legal_actions():
             # Action illégale = pénalité et fin
-            return self._get_state(), -10.0, True, {'illegal_move': True}
+            self.done = True
+            return self._get_state(), -1.0, True, {'illegal_move': True, 'action_mask': self.get_action_mask()}
         
         # Jouer le coup de l'agent
         row, col = action // 3, action % 3
@@ -44,13 +45,13 @@ class TicTacToe(BaseEnvironment):
         winner = self._check_winner()
         if winner == 1:
             self.done = True
-            return self._get_state(), 1.0, True, {}
+            return self._get_state(), 1.0, True, {'action_mask': self.get_action_mask()}
         elif winner == -1:
             self.done = True
-            return self._get_state(), -1.0, True, {}
+            return self._get_state(), -1.0, True, {'action_mask': self.get_action_mask()}
         elif self._is_full():
             self.done = True
-            return self._get_state(), 0.0, True, {}
+            return self._get_state(), 0.0, True, {'action_mask': self.get_action_mask()}
         
         # Tour de l'adversaire
         opponent_action = self._opponent_move()
@@ -62,15 +63,15 @@ class TicTacToe(BaseEnvironment):
             winner = self._check_winner()
             if winner == 1:
                 self.done = True
-                return self._get_state(), 1.0, True, {}
+                return self._get_state(), 1.0, True, {'action_mask': self.get_action_mask()}
             elif winner == -1:
                 self.done = True
-                return self._get_state(), -1.0, True, {}
+                return self._get_state(), -1.0, True, {'action_mask': self.get_action_mask()}
             elif self._is_full():
                 self.done = True
-                return self._get_state(), 0.0, True, {}
+                return self._get_state(), 0.0, True, {'action_mask': self.get_action_mask()}
         
-        return self._get_state(), 0.0, False, {}
+        return self._get_state(), 0.0, False, {'action_mask': self.get_action_mask()}
     
     def _opponent_move(self):
         """Adversaire aléatoire."""
@@ -104,15 +105,17 @@ class TicTacToe(BaseEnvironment):
         return np.all(self.board != 0)
     
     def _get_state(self) -> np.ndarray:
-        """Encode l'état comme un vecteur aplati."""
-        return self.board.flatten().astype(np.float32)
+        """Encode l'état + numéro du joueur courant dans un vecteur aplati."""
+        board_flat = self.board.flatten().astype(np.float32)
+        player_id = np.array([1.0], dtype=np.float32)  # agent = joueur +1
+        return np.concatenate([board_flat, player_id])
     
     def get_legal_actions(self) -> list:
         """Retourne les cases vides."""
         return list(np.argwhere(self.board.flatten() == 0).flatten())
     
     def get_state_size(self) -> int:
-        return 9
+        return 10
     
     def get_action_size(self) -> int:
         return 9

@@ -1,0 +1,76 @@
+
+============================================================
+Entraînement: DQN sur COLORPOP
+============================================================
+
+🎯 Entraînement...
+Episode 100/5000 - Reward: -0.08 ± 1.00, Length: 12.9
+Episode 200/5000 - Reward: 0.08 ± 0.99, Length: 12.9
+Episode 300/5000 - Reward: -0.04 ± 0.99, Length: 12.8
+Episode 400/5000 - Reward: -0.17 ± 0.98, Length: 12.8
+Episode 500/5000 - Reward: 0.06 ± 0.99, Length: 12.7
+Episode 600/5000 - Reward: -0.09 ± 0.99, Length: 12.7
+Episode 700/5000 - Reward: -0.26 ± 0.97, Length: 12.9
+Episode 800/5000 - Reward: 0.07 ± 0.99, Length: 12.4
+Episode 900/5000 - Reward: -0.05 ± 0.99, Length: 12.7
+Episode 1000/5000 - Reward: -0.16 ± 0.99, Length: 12.7
+Episode 1100/5000 - Reward: -0.14 ± 0.99, Length: 12.8
+Episode 1200/5000 - Reward: -0.15 ± 0.98, Length: 12.8
+Episode 1300/5000 - Reward: -0.09 ± 0.99, Length: 12.5
+Episode 1400/5000 - Reward: -0.04 ± 0.99, Length: 12.8
+Episode 1500/5000 - Reward: 0.02 ± 1.00, Length: 12.6
+Episode 1600/5000 - Reward: -0.18 ± 0.98, Length: 12.5
+Episode 1700/5000 - Reward: -0.05 ± 0.98, Length: 12.9
+Episode 1800/5000 - Reward: 0.02 ± 1.00, Length: 12.9
+Episode 1900/5000 - Reward: -0.07 ± 0.98, Length: 12.8
+Episode 2000/5000 - Reward: -0.18 ± 0.98, Length: 12.7
+Episode 2100/5000 - Reward: -0.10 ± 0.97, Length: 12.5
+Episode 2200/5000 - Reward: 0.04 ± 0.99, Length: 12.6
+Episode 2300/5000 - Reward: 0.12 ± 0.98, Length: 12.8
+Episode 2400/5000 - Reward: -0.10 ± 0.99, Length: 12.6
+Episode 2500/5000 - Reward: -0.15 ± 0.98, Length: 12.9
+Episode 2600/5000 - Reward: 0.25 ± 0.96, Length: 12.6
+Episode 2700/5000 - Reward: -0.09 ± 0.99, Length: 13.1
+Episode 2800/5000 - Reward: 0.06 ± 1.00, Length: 12.2
+Episode 2900/5000 - Reward: -0.13 ± 0.99, Length: 12.8
+Episode 3000/5000 - Reward: -0.21 ± 0.97, Length: 12.9
+Episode 3100/5000 - Reward: -0.10 ± 0.99, Length: 12.7
+Episode 3200/5000 - Reward: 0.11 ± 0.98, Length: 12.6
+Episode 3300/5000 - Reward: 0.08 ± 0.98, Length: 12.8
+Episode 3400/5000 - Reward: -0.13 ± 0.99, Length: 13.0
+Episode 3500/5000 - Reward: 0.08 ± 1.00, Length: 12.7
+Episode 3600/5000 - Reward: -0.09 ± 0.99, Length: 12.6
+Episode 3700/5000 - Reward: 0.06 ± 1.00, Length: 12.6
+Episode 3800/5000 - Reward: -0.05 ± 0.99, Length: 12.4
+Episode 3900/5000 - Reward: 0.06 ± 0.98, Length: 12.7
+Episode 4000/5000 - Reward: -0.05 ± 0.98, Length: 12.7
+Episode 4100/5000 - Reward: -0.06 ± 1.00, Length: 12.9
+Episode 4200/5000 - Reward: -0.10 ± 0.98, Length: 13.1
+Episode 4300/5000 - Reward: -0.17 ± 0.97, Length: 12.7
+Episode 4400/5000 - Reward: -0.24 ± 0.97, Length: 12.8
+Episode 4500/5000 - Reward: -0.05 ± 0.98, Length: 12.6
+Episode 4600/5000 - Reward: 0.07 ± 0.99, Length: 12.6
+Episode 4700/5000 - Reward: -0.05 ± 0.99, Length: 12.5
+Episode 4800/5000 - Reward: 0.11 ± 0.99, Length: 12.8
+Episode 4900/5000 - Reward: 0.03 ± 0.98, Length: 12.5
+Episode 5000/5000 - Reward: 0.01 ± 0.98, Length: 12.8
+
+==================================================
+Statistiques sur les 100 derniers épisodes:
+==================================================
+Récompense moyenne: 0.01 ± 0.98
+Longueur moyenne:   12.8 ± 1.6
+Temps par épisode:  0.021s
+Total épisodes:     5000
+==================================================
+
+
+📊 Évaluation...
+Score moyen: 0.16 ± 0.99
+Longueur moyenne: 12.9
+Temps par coup: 0.0010s
+Métriques sauvegardées dans models/colorpop_dqn_5k.json
+Modèle sauvegardé: models/colorpop_dqn_5k_model.pkl
+
+✅ Terminé!
+
